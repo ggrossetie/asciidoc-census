@@ -1,0 +1,17 @@
+= Gap characters
+
+A subscript with a no-break space: H~a b~.
+
+« *mot* » keeps its span.
+
+ 
+
+*	item
+
+|===
+| |b
+|===
+
+one
+
+two
