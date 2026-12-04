@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { describe, it } from 'node:test'
+import { after, before, describe, it } from 'node:test'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { extractRecords, runStudy } from '../lib/census.js'
 
@@ -51,5 +54,41 @@ describe('runStudy', () => {
     const [example] = titles[0].examples
     assert.equal(example.line, 4)
     assert.equal(example.text, '')
+  })
+
+  describe('lines', () => {
+    const everyLine = (options) => ({
+      name: 'every-line',
+      description: 'Every line',
+      dimensions: [{ key: 'text', title: 'Lines' }],
+      extract: (text) => ({ text }),
+      classify: (record) => ({ text: record.text }),
+      ...options,
+    })
+    let dir
+    before(() => {
+      dir = mkdtempSync(path.join(tmpdir(), 'census-'))
+      writeFileSync(path.join(dir, 'doc.adoc'), 'a\u00a0\r\n\tb \t\nc\f')
+    })
+    after(() => rmSync(dir, { recursive: true }))
+    const valuesOf = (result) => result.dimensions[0].rows.map((r) => r.value).sort()
+
+    it('removes trailing whitespace by default', () => {
+      assert.deepEqual(valuesOf(runStudy(everyLine(), [dir])), ['\tb', 'a', 'c'])
+    })
+
+    it('keeps the lines as they are in the file when the study asks for raw lines', () => {
+      const observed = []
+      const result = runStudy(everyLine({ rawLines: true, observe: (text) => observed.push(text) }), [dir])
+      assert.deepEqual(valuesOf(result), ['\tb \t', 'a\u00a0', 'c\f'])
+      assert.deepEqual(observed, ['a\u00a0', '\tb \t', 'c\f'])
+      assert.equal(result.dimensions[0].rows.find((r) => r.value === 'a\u00a0').examples[0].text, 'a\u00a0')
+    })
+
+    it('lets the study format the text of an example', () => {
+      const formatExample = (text) => text.replace(/\u00a0/g, '<nbsp>')
+      const result = runStudy(everyLine({ rawLines: true, formatExample }), [dir])
+      assert.equal(result.dimensions[0].rows.find((r) => r.value === 'a\u00a0').examples[0].text, 'a<nbsp>')
+    })
   })
 })

@@ -39,6 +39,8 @@ export default {
   extract (line) {},                // either this...
   extractDocument (lines) {},       // ...or this
   classify (record, ctx) {},        // returns { [dimension key]: value or array of values }
+  rawLines: false,                  // optional, true to read the lines with their trailing whitespace
+  formatExample (text) {},          // optional, returns the text of an example as shown in the report
 }
 ```
 
@@ -59,6 +61,12 @@ How the engine runs a study (see `lib/census.js`):
    and keeping a few examples from distinct repositories.
 
 The line a record points at is shown in the report as an example, with a link to the source.
+A study can change how that line is displayed with `formatExample(text)`, for instance to make invisible
+characters visible.
+
+Trailing whitespace is removed from each line with `trimEnd`, which also removes the Unicode spaces, the form
+feed, and a stray carriage return. A study that measures these characters sets `rawLines: true` to receive the
+lines as they are in the file, only split on line endings (`\n` or `\r\n`). `observe` receives the same lines.
 Choose the line that best illustrates the case (e.g. the attribute entry that ends up outside the header, not the document title).
 
 ## Conventions
