@@ -124,6 +124,26 @@ It follows Asciidoctor's header parsing and classifies the documents by:
 Preprocessor conditionals are ignored (all branches are assumed to be enabled), and include directives are reported separately, since the included content isn't known.
 Most files without a title are partials, whose leading attribute entries are only header entries when the file is converted on its own.
 
+=== gap-characters
+
+This study answers the questions of SDR-13 (Define Gap Characters as a Closed Set), which defines the characters that the syntax treats as spacing.
+Asciidoctor and Asciidoctor.js inherit their definitions from Ruby and JavaScript, and these definitions differ for the Unicode spaces such as the no-break space.
+The study measures how the characters that one of them treats as spacing are used:
+
+* which Unicode spaces and control characters appear in the documents;
+* where a Unicode space touches the syntax (at the boundary of a constrained span or inside a subscript or a superscript, alone on a line, at the start or at the end of a line, after a block marker, inside a bare URL or a macro target, in a block attribute line, at the edge of a table cell);
+* which spans are recognized with the Ruby definition of `\s` and not with the JavaScript one, or the other way around;
+* where a tab is used (indentation, after a block marker, next to a formatting mark, in a block attribute line, before the plus of a hard line break);
+* whether a quoted role value contains a tab or repeated spaces;
+* where a form feed, a vertical tab, or a carriage return that isn't part of a line ending is used.
+
+The study reads the lines as they are in the file, since the engine otherwise removes the trailing whitespace, including these characters.
+The examples show a tab as `→` and an invisible character as its code point (`<00A0>`).
+
+It works line by line with patterns that follow the regular expressions of Asciidoctor, so it doesn't know whether a line is in a verbatim block, and it doesn't see a span that continues on the next line.
+The block markers are approximated.
+A file with a NUL character in its first 8000 characters is counted as binary and skipped.
+
 == Relationship with the TCK
  
 Real-world usages that are interesting or ambiguous are good candidates for test cases in the https://gitlab.eclipse.org/eclipse/asciidoc-lang/asciidoc-tck[AsciiDoc TCK].
