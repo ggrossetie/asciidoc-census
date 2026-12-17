@@ -1,0 +1,18 @@
+= Word characters
+:café: value
+:name: value
+
+== क्ख
+
+A strong span after a virama: क्*ख*.
+
+An underscore before a mark: snake_*case*.
+
+[[1st]]
+An em dash after an underscore: a_--b.
+
+----
+_*verbatim*
+----
+
+== E = mc²

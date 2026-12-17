@@ -144,6 +144,29 @@ It works line by line with patterns that follow the regular expressions of Ascii
 The block markers are approximated.
 A file with a NUL character in its first 8000 characters is counted as binary and skipped.
 
+=== word-characters
+
+This study measures the characters on which the definitions of a word character disagree.
+Asciidoctor uses `\p{Word}` wherever the syntax needs to know whether a character is part of a word, which is an alphabetic character, a mark, a decimal digit, or a connector punctuation such as the underscore.
+The draft of the strong span in the specification uses `alpha\d` instead (`[\p{Alpha}\d]`), and Asciidoctor.js approximates `\p{Word}` with the classes of JavaScript.
+The study measures where these definitions give another result:
+
+* which lines contain a mark that isn't alphabetic (a combining accent, a virama, a variation selector), a decimal digit other than 0 to 9, a number that isn't a decimal digit (`²`, `½`), or a connector punctuation other than the underscore;
+* which constrained spans change when `\p{Word}` is replaced with `alpha\d` or with a definition of Asciidoctor.js, which group of characters decides, and in which context the underscore is (`+_*text*_+`, `get_*`, a run of underscores);
+* which names of attribute entries start with an underscore or a digit, or contain a character that Asciidoctor removes;
+* which ids of anchors and of attribute lists contain a character that isn't ASCII, start with a digit, or contain a character that isn't valid;
+* which section titles get another generated id with a definition of Asciidoctor.js;
+* where two hyphens are next to one of these characters, which decides whether they're replaced with an em dash.
+
+The spans are compared by applying the quotes substitution of Asciidoctor to each line, once per definition, in the same order as Asciidoctor.
+An unconstrained span is therefore recognized before a constrained one.
+The number of lines with at least one span is reported to compare with.
+
+The study skips the delimited verbatim blocks, the comment blocks, the line comments, the block attribute lines, and the block macros.
+It works line by line, so it doesn't see a span that continues on the next line, and it doesn't know that a line is in a verbatim paragraph or in a passthrough.
+The ids are found with lenient patterns, so some of them aren't ids (a link text, a nested array in an example).
+A file with a NUL character in its first 8000 characters is counted as binary and skipped.
+
 == Relationship with the TCK
  
 Real-world usages that are interesting or ambiguous are good candidates for test cases in the https://gitlab.eclipse.org/eclipse/asciidoc-lang/asciidoc-tck[AsciiDoc TCK].
