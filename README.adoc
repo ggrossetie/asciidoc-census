@@ -164,6 +164,18 @@ An undefined name in a form that isn't a reference (`+${name}+`, `+/api/{id}+`, 
 The study works line by line, so it doesn't see an attrlist that starts on a previous line.
 It follows the order of the substitutions of Asciidoctor, where a value is searched for macros, URLs and replacements, but not for formatting marks.
 
+=== substitutions
+
+This study also relates to SDR-5, which replaces the substitutions with a grammar.
+It measures the places where a document chooses the substitutions by name:
+
+* the pass macro in the text (`+pass:q[*bold*]+`), with the substitutions it asks for;
+* the pass macro around the whole value of an attribute entry (`+:name: pass:q[*bold*]+`), where the substitutions are applied when the attribute is defined;
+* the `subs` attribute on a block, with its value, the kind of block, and what the author asks for (a verbatim block with the attribute references resolved, with formatting marks, with macros, and so on).
+
+The substitutions are resolved as Asciidoctor does, including the incremental form on a block (`+quotes`, `attributes+`, `-callouts`).
+The kind of block comes from its style or from the line that follows the block attribute lines.
+
 == Relationship with the TCK
  
 Real-world usages that are interesting or ambiguous are good candidates for test cases in the https://gitlab.eclipse.org/eclipse/asciidoc-lang/asciidoc-tck[AsciiDoc TCK].
