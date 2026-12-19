@@ -1,0 +1,25 @@
+= Backslashes
+:experimental:
+:long: one \
+  two
+
+A \*word* and \\**mo**re in C:\projects\acme\.nvmrc and \\server\share.
+
+\include::partial.adoc[]
+
+\* not a list item
+
+term\:: text
+
+ \* a literal paragraph
+
+|===
+|a \| b
+|===
+
+----
+\include::listing.adoc[]
+C:\ignored
+----
+
+Press \kbd:[Ctrl] and read `\d+` or +\d+ here.

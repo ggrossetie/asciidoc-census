@@ -144,6 +144,28 @@ It works line by line with patterns that follow the regular expressions of Ascii
 The block markers are approximated.
 A file with a NUL character in its first 8000 characters is counted as binary and skipped.
 
+=== backslash-escapes
+
+This study answers the questions of the proposal to make backslash escaping stable (https://gitlab.eclipse.org/eclipse/asciidoc-lang/asciidoc-lang/-/work_items/25[issue 25]).
+Asciidoctor escapes contextually, which means that a backslash is only removed when the markup that follows it would have been interpreted.
+The proposal removes the backslash in front of a set of characters, whatever follows.
+The study extracts every run of backslashes outside the verbatim blocks and classifies it by:
+
+* what Asciidoctor does today: the backslash is removed (it's an escape) or kept (it's displayed);
+* what the proposals change: nothing, or a backslash that is kept today would be removed by the set of characters of the issue (`+\ ` _ * # ~ ^ : [ < ( {+`), by the set of the draft decision record (which adds `+$ + = & / | ' "+`), by the extended set (which adds `+. ] !+`), by every ASCII punctuation character, or only by universal escaping (a letter, a digit, a space);
+* the runs of two backslashes or more, which the proposals reduce to half, and the two backslashes that escape an unconstrained pair today;
+* the character that follows a backslash that is kept today, and where that backslash comes from (a path that starts with a drive letter, a network path, a path without a drive letter, an escape sequence such as `\n`, a name followed by a colon, a URL that follows a word, between two backticks);
+* what the backslashes that are removed today escape (formatting marks, attribute references, macros, URLs, replacements, cell separators, closing brackets, preprocessor directives);
+* a backslash at the start of a line in front of what would be a block marker (list item, heading, block title, attribute entry, delimiter, block macro, description list item), in a paragraph or in a literal paragraph;
+* a backslash next to a description list marker (`+term\:: text+`, `+term:\: text+`, `+\:: text+`);
+* where the backslash is (text, table, value of an attribute entry, block attribute line, block macro, inline passthrough).
+
+The patterns follow the regular expressions of Asciidoctor and are applied to one line at a time, so a span that continues on the next line isn't seen, and the substitutions that Asciidoctor applies one after the other are approximated.
+On the corpus, the number of backslashes the study expects Asciidoctor to remove from a line is the one Asciidoctor 2.0.26 removes for 99% of the lines of text and of tables (each line converted on its own).
+The study can't tell whether the author wanted a backslash that is kept today.
+Read the examples to tell a failed escape (`+snake\_case+`) from a backslash that is part of the text (`+C:\dir\_file+`).
+Preprocessor conditionals are ignored, and the UI macros are only read as macros in a repository that sets the `experimental` attribute.
+
 == Relationship with the TCK
  
 Real-world usages that are interesting or ambiguous are good candidates for test cases in the https://gitlab.eclipse.org/eclipse/asciidoc-lang/asciidoc-tck[AsciiDoc TCK].
