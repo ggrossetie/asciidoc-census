@@ -1,0 +1,17 @@
+= Document
+:url-repo: https://example.org/repo
+:product: Example
+:tablespec: cols="1,2",options="header"
+
+See {url-repo}[the repository] of {product}, or {url-docs}[the docs].
+
+Clone {url-repo}.
+
+----
+{url-repo}[not a reference in a listing block]
+----
+
+[{tablespec}]
+|===
+|a |b
+|===

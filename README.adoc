@@ -144,6 +144,26 @@ It works line by line with patterns that follow the regular expressions of Ascii
 The block markers are approximated.
 A file with a NUL character in its first 8000 characters is counted as binary and skipped.
 
+=== attribute-references
+
+This study answers a question raised by SDR-5 (Describe Inline Syntax using Formal Grammar): what would change if an attribute reference were a node of the inline grammar, resolved once the structure is known, instead of being replaced by an inline preprocessor before parsing?
+In that static model, the value of an attribute can't contribute to the syntax around the reference.
+The study extracts the attribute references outside the verbatim blocks and classifies them by:
+
+* position: in regular text, at the start of a token that ends with a boxed attrlist (`+{url}[text]+`), in the target or the attrlist of a macro that has a literal name (`+link:{url}[text]+`), in a block attribute line, in a block macro, or in a preprocessor directive;
+* case: the position combined with the value of the attribute.
+The value starts a macro that the text around the reference completes (`BREAKS`), the value is a complete piece of inline syntax, such as a URL or a macro (`VALUE`), or the result is the same;
+* verdict: the cases grouped as breaks, needs the value to be parsed as inline content on its own, same, unknown, and out of scope (the preprocessor directives, see SDR-10);
+* the references that SDR-5 changes and the static model doesn't (a value that contains formatting marks, the character replacement attributes such as `+{asterisk}+`).
+
+The value of an attribute comes from the attribute entries of the document, then from the ones of the other documents of the repository.
+An attribute that isn't defined in the documents (CLI, build or Antora configuration, or undefined) has an unknown value.
+The verdict is then guessed from the form (`+{ref}[text]+` only makes sense if the value starts a macro) or from the name of the attribute (`url-*`, `uri-*`, `link-*`), and reported as probable.
+An undefined name in a form that isn't a reference (`+${name}+`, `+/api/{id}+`, `+{3}+`, LaTeX, or in a code span) is reported as a placeholder.
+
+The study works line by line, so it doesn't see an attrlist that starts on a previous line.
+It follows the order of the substitutions of Asciidoctor, where a value is searched for macros, URLs and replacements, but not for formatting marks.
+
 == Relationship with the TCK
  
 Real-world usages that are interesting or ambiguous are good candidates for test cases in the https://gitlab.eclipse.org/eclipse/asciidoc-lang/asciidoc-tck[AsciiDoc TCK].
